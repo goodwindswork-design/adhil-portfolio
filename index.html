@@ -65,6 +65,23 @@ nav ul a:hover::after{width:100%}
 .btn.ghost:hover{border-color:var(--orange);box-shadow:none}
 .btn.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--orange);animation:pulse 2s infinite}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.live{position:relative;margin:22px 0 10px;padding:24px 28px;border:1px solid rgba(255,106,19,.4);border-radius:20px;background:linear-gradient(135deg,rgba(255,106,19,.14),rgba(20,20,20,.9) 60%);overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:10px 36px;align-items:center}
+.live::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08),transparent);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{to{left:130%}}
+.live-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+.live-head b{color:var(--text)}
+.live .dot{width:10px;height:10px;border-radius:50%;background:#37d67a;box-shadow:0 0 0 0 rgba(55,214,122,.7);animation:livedot 1.6s infinite}
+@keyframes livedot{70%{box-shadow:0 0 0 10px rgba(55,214,122,0)}100%{box-shadow:0 0 0 0 rgba(55,214,122,0)}}
+.live-days{display:flex;flex-direction:column;line-height:1}
+.live-days span{font-family:var(--nums);font-weight:700;font-size:clamp(3.4rem,9vw,5.6rem);color:var(--orange);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.live-days small{margin-top:6px;color:var(--muted);font-size:.85rem;letter-spacing:.04em}
+.live-clock{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.live-clock div{min-width:78px;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,10,.6)}
+.live-clock b{display:block;font-family:var(--nums);font-size:1.7rem;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.live-clock span{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.live-clock div:last-child b{color:var(--orange);animation:tick 1s steps(1) infinite}
+@keyframes tick{0%{transform:translateY(0)}5%{transform:translateY(-3px)}12%{transform:translateY(0)}}
+@media(max-width:760px){.live{grid-template-columns:1fr;padding:20px}.live-clock{justify-content:flex-start;gap:8px}.live-clock div{min-width:0;flex:1 1 60px;padding:10px 4px}.live-clock b{font-size:1.3rem}}
 
 /* hero */
 .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:100px 0 40px}
@@ -343,6 +360,17 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
 <section id="experience"><div class="wrap">
   <p class="eyebrow reveal">Experience</p>
   <h2 class="reveal">Where I've <span class="accent">worked</span></h2>
+  <div class="live reveal">
+    <div class="live-head"><span class="dot"></span>In digital marketing since <b>January 2026</b></div>
+    <div class="live-days"><span id="lvDays">0</span><small>days and counting</small></div>
+    <div class="live-clock">
+      <div><b id="lvM">0</b><span>months</span></div>
+      <div><b id="lvD">0</b><span>days</span></div>
+      <div><b id="lvH">00</b><span>hours</span></div>
+      <div><b id="lvMin">00</b><span>minutes</span></div>
+      <div><b id="lvS">00</b><span>seconds</span></div>
+    </div>
+  </div>
   <div class="job reveal">
     <div class="when">Jul 2026 – Present<br>Coimbatore, Tamil Nadu</div>
     <div>
@@ -437,6 +465,27 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* live "time in digital marketing" clock (start: 1 Jan 2026, local time) */
+(function(){
+  const START=new Date(2026,0,1,0,0,0);
+  const $=id=>document.getElementById(id), p2=n=>String(n).padStart(2,'0');
+  function tick(){
+    const now=new Date();
+    const ms=Math.max(0,now-START);
+    $('lvDays').textContent=Math.floor(ms/864e5).toLocaleString('en-IN');
+    let m=(now.getFullYear()-START.getFullYear())*12+now.getMonth()-START.getMonth();
+    let anchor=new Date(START.getFullYear(),START.getMonth()+m,START.getDate());
+    if(anchor>now){m--;anchor=new Date(START.getFullYear(),START.getMonth()+m,START.getDate())}
+    const r=now-anchor;
+    $('lvM').textContent=m;
+    $('lvD').textContent=Math.floor(r/864e5);
+    $('lvH').textContent=p2(Math.floor(r/36e5)%24);
+    $('lvMin').textContent=p2(Math.floor(r/6e4)%60);
+    $('lvS').textContent=p2(Math.floor(r/1e3)%60);
+  }
+  tick();setInterval(tick,1000);
+})();
 
 /* loader */
 const loader=document.getElementById('loader');
