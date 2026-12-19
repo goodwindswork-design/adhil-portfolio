@@ -78,7 +78,7 @@ nav ul a:hover::after{width:100%}
 @keyframes drift2{to{transform:translate(-80px,-70px) scale(.85)}}
 .hero .wrap{position:relative;z-index:2;text-align:center}
 .hello{font-size:1.05rem;color:var(--muted);margin-bottom:8px}
-.hero h1{font-size:clamp(2.5rem,8vw,5.6rem)}
+.hero h1{font-size:clamp(2.3rem,7vw,5.2rem)}
 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.05em 0 .12em}
 .ch{display:inline-block;transform:translateY(115%);animation:rise .85s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.8s + var(--i)*.045s)}
 @keyframes rise{to{transform:none}}
@@ -220,7 +220,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
   <div class="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
   <div class="wrap">
     <p class="hello reveal">Hello, I'm</p>
-    <h1 id="name">Muhammed <span class="accent">Adhil</span> P A</h1>
+    <h1 id="name">Muhammed <span class="accent">Adhil</span>&nbsp;P&nbsp;A</h1>
     <p class="role reveal d2"><span id="typed">SEO &amp; Performance Marketer</span><span class="caret"></span></p>
     <p class="tag reveal d2">I help businesses get found on Google, turn clicks into leads, and grow with data-backed marketing.</p>
     <div class="cta reveal d3">
@@ -462,7 +462,7 @@ setTimeout(hideLoader,3200);
       if(n.nodeType===3){
         n.textContent.split(/(\s+)/).forEach(tok=>{
           if(!tok)return;
-          if(/^\s+$/.test(tok)){parent.appendChild(document.createTextNode(' '));return;}
+          if(/^\s+$/.test(tok)){parent.appendChild(document.createTextNode(tok.includes('\u00a0')?'\u00a0':' '));return;}
           const w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
           [...tok].forEach(c=>{const s=document.createElement('span');s.className='ch';s.textContent=c;s.style.setProperty('--i',i++);w.appendChild(s)});
           parent.appendChild(w);
