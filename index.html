@@ -34,11 +34,14 @@ h2{font-size:clamp(2rem,5.4vw,3.6rem);margin-bottom:10px}
 /* loader */
 #loader{position:fixed;inset:0;background:#0a0a0a;z-index:200;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
 #loader.hide{opacity:0;visibility:hidden}
-#loader .ld{text-align:center;font-family:var(--display);font-weight:800;font-size:3rem}
-#loader .ld span{color:var(--orange)}
-#loader .ld i{display:block;height:3px;width:120px;margin:14px auto 0;background:#222;border-radius:3px;overflow:hidden;position:relative}
-#loader .ld i::after{content:"";position:absolute;inset:0;background:var(--orange);transform:translateX(-100%);animation:load 1s ease-in-out forwards}
-@keyframes load{to{transform:none}}
+#loader .ld{text-align:center;position:relative}
+#loader .mono{position:relative;display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(5.5rem,22vw,9rem);line-height:1;letter-spacing:-.05em;padding:0 .08em}
+#loader .mono .out{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.3)}
+#loader .mono .fill{position:absolute;left:.08em;top:0;color:var(--orange);background:linear-gradient(180deg,#ffb36b,#ff6a13 55%,#b83e00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;clip-path:inset(100% -60px -60px -60px);animation:fillup 1.4s cubic-bezier(.65,0,.35,1) .1s forwards;filter:drop-shadow(0 0 22px rgba(255,106,19,.5))}
+@keyframes fillup{to{clip-path:inset(-60px -60px -60px -60px)}}
+#loader .mono::before{content:"";position:absolute;inset:-14% -10%;border:2px dashed rgba(255,106,19,.4);border-radius:50%;animation:spin 8s linear infinite}
+#loader .lname{margin-top:18px;font-size:.8rem;letter-spacing:.5em;color:var(--muted);font-weight:600;padding-left:.5em}
+#loader .pct{margin-top:8px;font-family:var(--nums);font-size:.9rem;color:var(--orange);font-variant-numeric:tabular-nums}
 
 #bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--orange),#ffb36b);width:0;z-index:110}
 .glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,19,.13),transparent 65%);pointer-events:none;z-index:1;mix-blend-mode:screen;will-change:transform}
@@ -46,8 +49,11 @@ h2{font-size:clamp(2rem,5.4vw,3.6rem);margin-bottom:10px}
 nav{position:fixed;top:0;left:0;right:0;z-index:90;backdrop-filter:blur(12px);background:rgba(10,10,10,.6);border-bottom:1px solid var(--line);transition:transform .4s}
 nav.off{transform:translateY(-100%)}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
-.logo{font-family:var(--display);font-weight:800}
+.logo{font-family:var(--display);font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
 .logo span{color:var(--orange)}
+.logo .badge{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#ff6a13 60%,#b83e00);color:#000;font-size:.72rem;letter-spacing:-.06em;line-height:1;padding-right:.06em;box-shadow:0 0 0 3px rgba(255,106,19,.18),0 0 18px rgba(255,106,19,.45);transition:transform .7s cubic-bezier(.2,.8,.2,1);animation:glowpulse 3s ease-in-out infinite}
+.logo:hover .badge{transform:rotate(360deg) scale(1.08)}
+@keyframes glowpulse{50%{box-shadow:0 0 0 6px rgba(255,106,19,.08),0 0 28px rgba(255,106,19,.7)}}
 nav ul{display:flex;gap:26px;list-style:none;font-size:.9rem;color:var(--muted)}
 nav ul a{position:relative;transition:color .3s}
 nav ul a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--orange);transition:width .3s}
@@ -195,11 +201,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
 </style>
 </head>
 <body>
-<div id="loader"><div class="ld">M<span>A</span><i></i></div></div>
+<div id="loader"><div class="ld"><div class="mono"><span class="out">MA</span><span class="fill">MA</span></div><div class="lname">MUHAMMED ADHIL</div><div class="pct" id="pct">0%</div></div></div>
 <div id="bar"></div>
 <div class="glow" id="glow"></div>
 <nav id="nav"><div class="wrap">
-  <a href="#top" class="logo">Adhil<span>.</span></a>
+  <a href="#top" class="logo"><i class="badge" style="font-style:normal">MA</i><b style="font-weight:800">Adhil<span>.</span></b></a>
   <ul>
     <li><a href="#services">Services</a></li>
     <li><a href="#results">Results</a></li>
@@ -432,9 +438,17 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 
 /* loader */
 const loader=document.getElementById('loader');
+(function(){
+  const pct=document.getElementById('pct'),t0=performance.now();
+  (function step(t){
+    const p=Math.min(1,(t-t0)/1500);
+    pct.textContent=Math.round(p*100)+'%';
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+})();
 const hideLoader=()=>loader.classList.add('hide');
-addEventListener('load',()=>setTimeout(hideLoader,900));
-setTimeout(hideLoader,2500);
+addEventListener('load',()=>setTimeout(hideLoader,1700));
+setTimeout(hideLoader,3200);
 
 /* hero name: letter-by-letter rise */
 (function(){
